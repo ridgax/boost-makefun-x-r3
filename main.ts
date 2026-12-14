@@ -13,41 +13,47 @@ export const POST_IDS = [
   "2132271486522257814",
 ] as const;
 
-export interface BoostPost {
-  account: string;
-  id: string;
-  url: string;
-}
-
 export function postUrl(account: string, id: string): string {
   return `https://x.com/${account}/status/${id}`;
 }
 
-export const POSTS: BoostPost[] = POST_IDS.map((id) => ({
-  account: ACCOUNT,
-  id,
-  url: postUrl(ACCOUNT, id),
-}));
+// POSTS.json format: { "posts": ["https://x.com/<account>/status/<id>", ...] }
+// i.e. posts is an array of URL strings, not objects.
+export const POSTS: string[] = POST_IDS.map((id) => postUrl(ACCOUNT, id));
 
 /**
- * Validate that the entry contains exactly four distinct posts,
+ * Validate that the entry contains exactly four distinct post URLs,
  * all from the expected account, with well-formed status URLs.
+ * Posts are parsed as strings.
  */
-export function validatePosts(posts: BoostPost[]): boolean {
+export function validatePosts(posts: string[]): boolean {
   if (posts.length !== 4) return false;
+  if (!posts.every((post) => typeof post === "string")) return false;
 
-  const ids = new Set(posts.map((post) => post.id));
-  if (ids.size !== 4) return false;
-
-  const urls = new Set(posts.map((post) => post.url));
+  const urls = new Set(posts);
   if (urls.size !== 4) return false;
 
-  return posts.every(
-    (post) =>
-      post.account === ACCOUNT &&
-      /^\d+$/.test(post.id) &&
-      post.url === postUrl(ACCOUNT, post.id),
-  );
+  return posts.every((post) => {
+    const match = post.match(
+      new RegExp(`^https://x\\.com/${ACCOUNT}/status/(\\d+)$`),
+    );
+    return match !== null && post === postUrl(ACCOUNT, match[1]);
+  });
+}
+
+export function parsePosts(data: unknown): string[] {
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !("posts" in data) ||
+    !Array.isArray((data as { posts: unknown }).posts) ||
+    !(data as { posts: unknown[] }).posts.every(
+      (post) => typeof post === "string",
+    )
+  ) {
+    throw new Error('Invalid POSTS.json: expected { "posts": string[] }');
+  }
+  return (data as { posts: string[] }).posts;
 }
 
 export function main(): void {
@@ -58,7 +64,7 @@ export function main(): void {
   console.log(`make.fun Boost X entry: ${SLUG}`);
   console.log(`Play code: ${PLAY_CODE}`);
   for (const post of POSTS) {
-    console.log(`@${post.account} ${post.url}`);
+    console.log(`@${ACCOUNT} ${post}`);
   }
   console.log("OK: 4 distinct @lucidraint posts validated");
 }
