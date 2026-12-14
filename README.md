@@ -1,8 +1,8 @@
 # Boost Make.fun X — Round 2
 
 [![make.fun Boost X](https://make.fun/badge/boost-x-daily-20261213-2000.svg)](https://make.fun)
-[![Rank](https://make.fun/badge/ridgax/boost-makefun-x-r3/rank.svg)](https://make.fun)
-[![Reward](https://make.fun/badge/ridgax/boost-makefun-x-r3/reward.svg)](https://make.fun)
+[![Rank](https://make.fun/badge/boost-x-daily-20261213-2000/ridgax/boost-makefun-x-r3/rank.svg)](https://make.fun)
+[![Reward](https://make.fun/badge/boost-x-daily-20261213-2000/ridgax/boost-makefun-x-r3/reward.svg)](https://make.fun)
 
 Entry for the [make.fun](https://make.fun) Boost X round
 `boost-x-daily-20261213-2000`.
